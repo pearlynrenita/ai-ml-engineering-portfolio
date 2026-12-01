@@ -1,0 +1,27 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets/
+credentials.json
+*.pem
+*.key
+*.pfx
+
+# Virtual environments
+.venv/
+venv/
+
+# Local IDE settings
+.vscode/
+.idea/
+
+# Local data and logs
+data/raw/
+logs/
+*.log
+
+# Large model artifacts
+*.pkl
+*.joblib
+*.onnx
