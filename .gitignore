@@ -1,27 +1,123 @@
+# ==========================================
+# Python compiled files and cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+
+# ==========================================
+# Python virtual environments
+# ==========================================
+.venv/
+venv/
+env/
+ENV/
+
+
+# ==========================================
+# Python build and distribution
+# ==========================================
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+
+# ==========================================
 # Secrets and credentials
+# ==========================================
 .env
 .env.*
 !.env.example
 secrets/
 credentials.json
+service-account.json
 *.pem
 *.key
 *.pfx
+*.p12
+.streamlit/secrets.toml
 
-# Virtual environments
-.venv/
-venv/
 
-# Local IDE settings
+# ==========================================
+# Azure and cloud local configuration
+# ==========================================
+.azure/
+.azureml/
+.azure-functions/
+local.settings.json
+
+
+# ==========================================
+# IDE and editor configuration
+# ==========================================
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Local data and logs
+
+# ==========================================
+# Jupyter Notebook checkpoints
+# ==========================================
+.ipynb_checkpoints/
+
+
+# ==========================================
+# Testing and coverage
+# ==========================================
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+
+# ==========================================
+# Local datasets and generated outputs
+# ==========================================
 data/raw/
+data/processed/
+outputs/
 logs/
 *.log
+*.tmp
 
-# Large model artifacts
+
+# ==========================================
+# Machine learning model artifacts
+# ==========================================
 *.pkl
+*.pickle
 *.joblib
 *.onnx
+*.h5
+*.keras
+*.pt
+*.pth
+*.safetensors
+mlruns/
+checkpoints/
+
+
+# ==========================================
+# RAG and local vector database artifacts
+# ==========================================
+chroma_db/
+vector_store/
+faiss_index/
+*.faiss
+*.sqlite3
+
+
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
