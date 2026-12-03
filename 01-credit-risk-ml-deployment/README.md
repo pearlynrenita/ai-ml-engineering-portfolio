@@ -3,7 +3,7 @@
 ## Project Status
 
 - Status: Planned
-- Start Date: December 4, 2026
+- Start Date: December 3, 2026
 - Target Completion: December 15, 2026
 
 ## Business Problem
@@ -37,19 +37,38 @@ flowchart LR
 
 ## Target Technology Stack
 
-- Python
-- Pandas
-- Scikit-learn
-- XGBoost
-- FastAPI
-- Docker
-- Azure Container Registry
-- Azure Container Apps
-- GitHub Actions
+| Layer | Technology |
+|---|---|
+| Programming Language | Python 3.12.10 |
+| Data Processing | NumPy, Pandas |
+| Data Visualization | Matplotlib, Seaborn |
+| Machine Learning | Scikit-learn, XGBoost |
+| Model Serialization | Joblib |
+| API Development | FastAPI, Pydantic |
+| API Server | Uvicorn |
+| Automated Testing | Pytest, HTTPX |
+| Containerization | Docker |
+| Container Registry | Azure Container Registry |
+| Cloud Deployment | Azure Container Apps |
+| Version Control | Git, GitHub |
+| CI/CD | GitHub Actions |
+| Environment Management | Conda |
+| Development Tools | VS Code, JupyterLab |
 
 ## Implementation Checklist
 
+- [x] Development environment setup
+- [x] Git and GitHub repository setup
+- [x] Project folder structure creation
+- [x] VS Code and Python interpreter configuration
+- [x] Python dependency standardization
+- [x] Dependency compatibility and import verification
+- [x] Dependency snapshot and reproducibility verification
+- [x] Git exclusion configuration
+- [ ] Dataset acquisition
+- [ ] Exploratory data analysis
 - [ ] Dataset preparation and preprocessing
+- [ ] Feature engineering
 - [ ] Model training and evaluation
 - [ ] Model serialization
 - [ ] FastAPI development
