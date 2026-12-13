@@ -6,6 +6,9 @@ from fastapi import FastAPI, Request, HTTPException
 from app.schemas import CreditRiskRequest, CreditRiskResponse
 from app.predictor import predict_credit_risk
 import logging
+from fastapi import Depends
+from app.security import verify_api_key
+import os
 
 # Configure application logging
 logging.basicConfig(
@@ -60,18 +63,35 @@ def root():
 # Define the health check endpoint
 @app.get("/health", tags=["Health"])
 def health_check(request: Request):
+
+    # Check whether the ML model is available
+    model_loaded = getattr(
+        request.app.state, "model_artifact", None
+    ) is not None
+
+    # Check whether API authentication is configured
+    auth_configured = bool(os.getenv("CREDIT_RISK_API_KEY"))
+
+    # Return HTTP 503 if the application is not ready
+    if not model_loaded or not auth_configured:
+        raise HTTPException(
+            status_code=503,
+            detail="Application is not ready"
+        )
+
     return {
         "status": "healthy",
         "service": "Credit Risk Prediction API",
         "version": "1.0.0",
-        "model_loaded": request.app.state.model_artifact is not None
+        "model_loaded": model_loaded
     }
 
 # Define the credit risk prediction endpoint
 @app.post(
     "/predict",
     response_model=CreditRiskResponse,
-    tags=["Prediction"]
+    tags=["Prediction"],
+    dependencies=[Depends(verify_api_key)]
 )
 def predict(
     request_data: CreditRiskRequest,
@@ -111,7 +131,11 @@ def predict(
         )
     
 # Define the model information endpoint
-@app.get("/model-info", tags=["Model Information"])
+@app.get(
+    "/model-info",
+    tags=["Model Information"],
+    dependencies=[Depends(verify_api_key)]
+)
 def model_info(request: Request):
 
     # Retrieve the loaded model artifact

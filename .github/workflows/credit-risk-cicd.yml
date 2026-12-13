@@ -1,0 +1,160 @@
+name: Credit Risk ML - CI/CD
+
+# Initially allow manual execution only
+on:
+  workflow_dispatch:
+
+# Prevent simultaneous deployments
+concurrency:
+  group: credit-risk-cicd
+  cancel-in-progress: false
+
+# Required permissions for GitHub and Azure OIDC
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_DIR: 01-credit-risk-ml-deployment
+  IMAGE_NAME: credit-risk-api
+  ACR_NAME: ${{ vars.ACR_NAME }}
+  ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+  MODEL_IMAGE_DIGEST: ${{ vars.MODEL_IMAGE_DIGEST }}
+
+jobs:
+
+  continuous-integration:
+
+    name: Continuous Integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.ref == 'refs/heads/main'
+
+    defaults:
+      run:
+        working-directory: 01-credit-risk-ml-deployment
+
+    steps:
+
+      # 1. Download repository source code
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      # 2. Configure Python environment
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: |
+            01-credit-risk-ml-deployment/requirements-prod.txt
+
+      # 3. Authenticate to Azure using OIDC
+      - name: Azure OIDC Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # 4. Authenticate to Azure Container Registry
+      - name: Login to ACR
+        run: az acr login --name "$ACR_NAME"
+
+      # 5. Retrieve the approved ML model
+      - name: Extract approved model from ACR
+        run: |
+          set -euo pipefail
+
+          MODEL_IMAGE="${ACR_LOGIN_SERVER}/${IMAGE_NAME}@${MODEL_IMAGE_DIGEST}"
+
+          docker pull "$MODEL_IMAGE"
+
+          mkdir -p models
+
+          CONTAINER_ID=$(docker create "$MODEL_IMAGE")
+
+          trap 'docker rm -f "$CONTAINER_ID" >/dev/null' EXIT
+
+          docker cp \
+            "$CONTAINER_ID:/app/models/credit_risk_model.joblib" \
+            models/credit_risk_model.joblib
+
+          echo "Approved model extracted successfully"
+
+      # 6. Verify model integrity
+      - name: Verify model checksum
+        run: |
+          set -euo pipefail
+
+          EXPECTED_HASH=$(tr -d '\r\n' < src/model.sha256)
+
+          echo "$EXPECTED_HASH  models/credit_risk_model.joblib" \
+            | sha256sum --check
+
+      # 7. Install application and testing dependencies
+      - name: Install Python dependencies
+        run: |
+          python -m pip install \
+            --timeout 300 --retries 10 \
+            -r requirements-prod.txt
+
+          python -m pip install \
+            pytest==8.3.5 \
+            httpx==0.28.1
+
+          python -m pip check
+
+      # 8. Execute automated API tests
+      - name: Run automated API tests
+        run: |
+          python -m pytest tests/test_api.py -v
+
+      # 9. Build Docker image
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t "${IMAGE_NAME}:ci-${GITHUB_SHA}" .
+
+      # 10. Validate the containerized application
+      - name: Docker smoke test
+        run: |
+          set -euo pipefail
+
+          docker run -d \
+            --name credit-risk-ci \
+            -p 127.0.0.1:8000:8000 \
+            -e CREDIT_RISK_API_KEY=ci-test-key \
+            "${IMAGE_NAME}:ci-${GITHUB_SHA}"
+
+          trap 'docker rm -f credit-risk-ci >/dev/null' EXIT
+
+          for attempt in {1..30}; do
+
+            if curl --fail --silent \
+              http://127.0.0.1:8000/health; then
+
+              echo ""
+              echo "Docker health validation PASSED"
+              exit 0
+
+            fi
+
+            sleep 5
+
+          done
+
+          docker logs credit-risk-ci
+          echo "Docker health validation FAILED"
+          exit 1
+
+      # 11. Report successful CI execution
+      - name: CI completion summary
+        run: |
+          echo "## Credit Risk ML - CI Results" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Azure OIDC authentication: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Approved model retrieval: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Model checksum validation: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Automated API tests: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Docker image build: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Docker health validation: Passed" >> "$GITHUB_STEP_SUMMARY"

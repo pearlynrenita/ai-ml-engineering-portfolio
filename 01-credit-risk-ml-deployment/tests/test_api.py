@@ -1,17 +1,22 @@
 import pytest
 from fastapi.testclient import TestClient
-
-
 from app.main import app
-
-
-
+import os
+from unittest.mock import patch
+TEST_API_KEY = "credit-risk-test-key"
 
 # Initialize the API test client
 @pytest.fixture(scope="module")
 def client():
-    with TestClient(app) as test_client:
-        yield test_client
+    # Configure a temporary API key for testing
+    with patch.dict(os.environ, {
+        "CREDIT_RISK_API_KEY": TEST_API_KEY
+    }):
+        with TestClient(app) as test_client:
+            test_client.headers.update({
+                "X-API-Key": TEST_API_KEY
+            })
+            yield test_client
 
 
 
@@ -190,3 +195,60 @@ def test_invalid_http_method(client):
 
 
     assert response.status_code == 405
+
+# Test prediction without an API key
+def test_missing_api_key(client, valid_payload):
+    with TestClient(app) as unauthenticated_client:
+        response = unauthenticated_client.post(
+            "/predict",
+            json=valid_payload
+        )
+
+    assert response.status_code == 401
+
+
+# Test prediction with an incorrect API key
+def test_invalid_api_key(client, valid_payload):
+    response = client.post(
+        "/predict",
+        json=valid_payload,
+        headers={"X-API-Key": "incorrect-key"}
+    )
+
+    assert response.status_code == 401
+
+
+# Test model information without authentication
+def test_model_info_without_api_key(client):
+    with TestClient(app) as unauthenticated_client:
+        response = unauthenticated_client.get("/model-info")
+
+    assert response.status_code == 401
+
+
+# Test missing server-side API key configuration
+def test_server_api_key_not_configured(client, valid_payload):
+    with patch.dict(os.environ, {"CREDIT_RISK_API_KEY": ""}):
+        response = client.post(
+            "/predict",
+            json=valid_payload
+        )
+
+    assert response.status_code == 503
+
+# Test health endpoint when the ML model is unavailable
+def test_health_model_unavailable(client):
+    with patch.object(app.state, "model_artifact", None):
+        response = client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Application is not ready"
+
+
+# Test health endpoint when API key configuration is missing
+def test_health_api_key_not_configured(client):
+    with patch.dict(os.environ, {"CREDIT_RISK_API_KEY": ""}):
+        response = client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Application is not ready"
