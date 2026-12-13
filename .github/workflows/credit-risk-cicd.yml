@@ -27,7 +27,7 @@ jobs:
 
     name: Continuous Integration
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     if: github.ref == 'refs/heads/main'
 
     defaults:
@@ -158,3 +158,93 @@ jobs:
           echo "- Automated API tests: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Docker image build: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Docker health validation: Passed" >> "$GITHUB_STEP_SUMMARY"
+
+      # 12. Push the validated Docker image to ACR
+      - name: Push Docker image to ACR
+        run: |
+          set -euo pipefail
+
+          IMAGE_TAG="git-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          FULL_IMAGE="${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${IMAGE_TAG}"
+
+          docker tag "${IMAGE_NAME}:ci-${GITHUB_SHA}" "$FULL_IMAGE"
+
+          docker push "$FULL_IMAGE"
+
+          echo "DEPLOY_IMAGE=$FULL_IMAGE" >> "$GITHUB_ENV"
+
+      # 13. Deploy the validated image to Azure Container Apps
+      - name: Deploy to Azure Container Apps
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          ACA_APP_NAME: ${{ vars.ACA_APP_NAME }}
+        run: |
+          set -euo pipefail
+
+          REVISION_NAME=$(az containerapp update \
+            --name "$ACA_APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$DEPLOY_IMAGE" \
+            --query properties.latestRevisionName \
+            -o tsv)
+
+          test -n "$REVISION_NAME"
+
+          echo "DEPLOY_REVISION=$REVISION_NAME" >> "$GITHUB_ENV"
+
+          echo "Deployed revision: $REVISION_NAME"
+
+      # 14. Validate the deployed revision
+      - name: Validate Azure deployment
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          ACA_APP_NAME: ${{ vars.ACA_APP_NAME }}
+        run: |
+          set -euo pipefail
+
+          for attempt in {1..40}; do
+
+            PROVISIONING_STATE=$(az containerapp revision show \
+              --name "$ACA_APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --revision "$DEPLOY_REVISION" \
+              --query properties.provisioningState -o tsv)
+
+            READY_REVISION=$(az containerapp show \
+              --name "$ACA_APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --query properties.latestReadyRevisionName -o tsv)
+
+            echo "Attempt: $attempt"
+            echo "Provisioning state: $PROVISIONING_STATE"
+            echo "Latest ready revision: $READY_REVISION"
+
+            if [[ "$PROVISIONING_STATE" == "Failed" ]]; then
+              echo "Revision provisioning failed"
+              exit 1
+            fi
+
+            if [[ "$PROVISIONING_STATE" == "Provisioned" \
+              && "$READY_REVISION" == "$DEPLOY_REVISION" ]]; then
+
+              echo "Azure deployment validation PASSED"
+              exit 0
+
+            fi
+
+            sleep 15
+
+          done
+
+          echo "Azure deployment validation timed out"
+          exit 1
+
+      # 15. Report successful deployment
+      - name: CD completion summary
+        run: |
+          echo "## Credit Risk ML - CD Results" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Docker image push: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Azure deployment: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Revision readiness: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Image: $DEPLOY_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Revision: $DEPLOY_REVISION" >> "$GITHUB_STEP_SUMMARY"
