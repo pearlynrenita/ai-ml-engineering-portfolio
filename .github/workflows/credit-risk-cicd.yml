@@ -1,7 +1,19 @@
 name: Credit Risk ML - CI/CD
 
-# Initially allow manual execution only
+# Automatic and manual workflow triggers
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - '01-credit-risk-ml-deployment/app/**'
+      - '01-credit-risk-ml-deployment/tests/**'
+      - '01-credit-risk-ml-deployment/Dockerfile'
+      - '01-credit-risk-ml-deployment/.dockerignore'
+      - '01-credit-risk-ml-deployment/requirements-prod.txt'
+      - '01-credit-risk-ml-deployment/src/model.sha256'
+      - '.github/workflows/credit-risk-cicd.yml'
+
   workflow_dispatch:
 
 # Prevent simultaneous deployments

@@ -1,566 +1,772 @@
 # Cloud-Native Credit Risk ML Deployment
 
-## Project Status
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12.10-blue)
+![Azure](https://img.shields.io/badge/Cloud-Microsoft%20Azure-blue)
+![Tests](https://img.shields.io/badge/API%20Tests-18%20Passed-brightgreen)
+![Model](https://img.shields.io/badge/Model-XGBoost-orange)
 
-- Status: In Progress
+## 1. Project Overview
+
+An end-to-end machine learning engineering project that
+predicts loan default risk and exposes predictions through
+a secured, containerized REST API deployed on Microsoft Azure.
+
+The project demonstrates the complete ML engineering
+lifecycle, from data exploration and model development to
+cloud deployment, security, observability and CI/CD.
+
 - Start Date: December 3, 2026
-- Target Completion: December 15, 2026
-- Current Phase: EDA completed; preparing for data preprocessing
+- Completion Date: December 13, 2026
+- Status: Completed
+- Model Version: 1.0.0
 
-## Business Problem
+## 2. Business Problem
 
-Financial institutions require reliable credit risk
-prediction services that can be integrated into
-banking application workflows.
+Financial institutions need to assess potential credit risk
+before approving loan applications.
 
-Machine learning can support credit risk assessment
-by identifying patterns in applicant characteristics,
-loan attributes and historical credit information.
+This project develops a binary classification model that
+estimates loan default risk using applicant financial
+information, employment history, loan characteristics
+and previous credit history.
 
-## Objective
+The application is an educational demonstration and is
+not intended for actual lending decisions.
 
-Build and deploy a machine learning model that predicts
-credit risk through a cloud-hosted REST API.
+## 3. Project Objectives
 
-The project demonstrates an end-to-end ML engineering
-workflow covering data analysis, preprocessing, model
-development, API integration, containerization,
-cloud deployment, automated testing and monitoring.
+- Perform exploratory data analysis and data quality checks.
+- Prevent data leakage during model development.
+- Develop reusable preprocessing pipelines.
+- Compare Logistic Regression and XGBoost models.
+- Address class imbalance using weighted classifiers.
+- Perform hyperparameter tuning and threshold optimization.
+- Expose predictions through a FastAPI REST service.
+- Implement automated API testing.
+- Containerize the application using Docker.
+- Deploy the application on Azure Container Apps.
+- Secure authentication using Azure Key Vault.
+- Implement cloud monitoring and health probes.
+- Automate application delivery using GitHub Actions.
+- Support reproducible model training and validation.
 
-## Proposed Architecture
+## 4. Technology Stack
 
-```mermaid
-flowchart TD
-    A[Client Application] --> B[FastAPI REST API]
-    B --> C[Input Validation]
-    C --> D[Data Preprocessing]
-    D --> E[ML Model]
-    E --> F[Credit Risk Prediction]
-```
-
-### Cloud Deployment Architecture
-
-```mermaid
-flowchart LR
-    A[Python Application] --> B[Docker Image]
-    B --> C[Azure Container Registry]
-    C --> D[Azure Container Apps]
-    D --> E[HTTPS Endpoint]
-```
-
-## Target Technology Stack
-
-| Layer | Technology |
+| Category | Technologies |
 |---|---|
-| Programming Language | Python 3.12.10 |
+| Programming | Python 3.12.10 |
 | Data Processing | NumPy, Pandas |
-| Data Visualization | Matplotlib, Seaborn |
+| Visualization | Matplotlib, Seaborn |
 | Machine Learning | Scikit-learn, XGBoost |
 | Model Serialization | Joblib |
-| API Development | FastAPI, Pydantic |
-| API Server | Uvicorn |
+| REST API | FastAPI, Pydantic, Uvicorn |
 | Automated Testing | Pytest, HTTPX |
 | Containerization | Docker |
 | Container Registry | Azure Container Registry |
-| Cloud Deployment | Azure Container Apps |
-| Secrets Management | Azure Key Vault |
-| Cloud Monitoring | Azure Monitor, Log Analytics |
-| Version Control | Git, GitHub |
+| Cloud Hosting | Azure Container Apps |
+| Security | Azure Key Vault, Managed Identity, RBAC |
+| Authentication | API Key, OpenID Connect |
+| Observability | Azure Monitor, Log Analytics |
 | CI/CD | GitHub Actions |
-| Environment Management | Conda |
-| Development Tools | VS Code, JupyterLab |
+| Version Control | Git, GitHub |
+| Development | VS Code, Conda, Jupyter Notebook |
 
-## Dataset
+## 5. Solution Architecture
 
-### Dataset Overview
-
-| Attribute | Details |
-|---|---|
-| Dataset Name | Credit Risk Dataset |
-| Source | Kaggle |
-| Publisher | Lao Tse |
-| Published Licence | CC0 |
-| File Name | credit_risk_dataset.csv |
-| Total Records | 32,581 |
-| Total Columns | 12 |
-| Candidate Input Features | 11 |
-| Numerical Features | 7 |
-| Categorical Features | 4 |
-| Target Variable | loan_status |
-| Learning Type | Supervised Learning |
-| Problem Type | Binary Classification |
-
-Dataset source:
-
-[Credit Risk Dataset - Kaggle](https://www.kaggle.com/datasets/laotse/credit-risk-dataset)
-
-The dataset simulates credit bureau data and is used
-for educational and portfolio demonstration purposes.
-
-### Target Variable
-
-| Class | Description |
-|---|---|
-| 0 | Non-default |
-| 1 | Default |
-
-### Data Dictionary
-
-| Feature | Type | Description |
-|---|---|---|
-| person_age | Numerical | Applicant age in years |
-| person_income | Numerical | Annual applicant income |
-| person_home_ownership | Categorical | Home ownership status |
-| person_emp_length | Numerical | Employment duration in years |
-| loan_intent | Categorical | Purpose of the loan |
-| loan_grade | Categorical | Assigned loan risk grade |
-| loan_amnt | Numerical | Loan amount |
-| loan_int_rate | Numerical | Loan interest rate |
-| loan_status | Binary Target | Loan default status |
-| loan_percent_income | Numerical | Loan amount relative to income |
-| cb_person_default_on_file | Categorical | Previous default history |
-| cb_person_cred_hist_length | Numerical | Credit history length in years |
-
-## Exploratory Data Analysis
-
-### EDA Notebook
-
-[View Exploratory Data Analysis Notebook](notebooks/01_exploratory_data_analysis.ipynb)
-
-The notebook documents dataset exploration, data
-quality assessment, statistical analysis and
-visualization.
-
-### Key EDA Findings
-
-| Metric | Result |
-|---|---:|
-| Total Records | 32,581 |
-| Distinct Records | 32,416 |
-| Non-default Records | 25,473 |
-| Default Records | 7,108 |
-| Non-default Percentage | 78.18% |
-| Default Percentage | 21.82% |
-| Class Imbalance Ratio | 3.58:1 |
-| Total Missing Values | 4,011 |
-| Records with Missing Values | 3,943 |
-| Records without Missing Values | 28,638 |
-| Exact Duplicate Rows Beyond First Occurrence | 165 |
-| Records Flagged by Age or Employment Rules | 7 |
-| Missing Target Values | 0 |
-
-### Missing Value Analysis
-
-| Feature | Missing Count | Missing Percentage |
-|---|---:|---:|
-| loan_int_rate | 3,116 | 9.56% |
-| person_emp_length | 895 | 2.75% |
-
-The remaining ten columns contain no missing values.
-
-### Data Quality Observations
-
-- Implausible applicant age values were identified.
-- Implausible employment duration values were identified.
-- Exact duplicate rows were identified.
-- Applicant income contains extreme high values.
-- Several numerical features exhibit potential skewness.
-- Statistical outliers require further investigation.
-- Categorical features require appropriate encoding.
-- Target class imbalance requires suitable evaluation metrics.
-- Potential target leakage requires investigation.
-
-Statistical outliers are not automatically considered
-invalid records. Plausible extreme observations may
-contain useful information for credit risk prediction.
-
-### EDA Activities
-
-- Dataset structure and schema analysis
-- Numerical and categorical feature identification
-- Descriptive statistical analysis
-- Missing value analysis
-- Duplicate record analysis
-- Data consistency validation
-- IQR-based outlier analysis
-- Target class imbalance analysis
-- Target distribution visualization
-- Missing value visualization
-- Numerical feature histograms
-- Numerical feature box plots
-- Categorical feature count plots
-- Numerical correlation analysis
-- Consolidated EDA documentation
-
-Applicant age and credit history length exhibit a
-strong positive correlation of 0.86, indicating
-potential multicollinearity.
-
-Loan amount and loan-to-income ratio exhibit a
-positive correlation of 0.57.
-
-These relationships will be reassessed using cleaned
-training data before final feature selection.
-
-Target-dependent feature analysis is deferred until
-after dataset splitting to minimize information leakage.
-
-## Proposed Data Preprocessing Strategy
-
-- Investigate and resolve exact duplicate records.
-- Handle invalid and inconsistent observations.
-- Preserve plausible statistical outliers.
-- Evaluate feature availability at prediction time.
-- Investigate potential target leakage.
-- Create stratified training, validation and test datasets.
-- Perform target-dependent analysis on training data.
-- Evaluate numerical missing value imputation.
-- Implement suitable categorical feature encoding.
-- Evaluate numerical feature scaling and transformation.
-- Build reusable Scikit-learn preprocessing pipelines.
-- Learn preprocessing parameters from training data only.
-- Evaluate class imbalance handling techniques.
-- Preserve the original raw dataset.
-
-Final preprocessing decisions will be made after
-practical investigation and validation.
-
-## Proposed Model Development Strategy
-
-The following models will be evaluated:
-
-| Model | Purpose |
-|---|---|
-| Logistic Regression | Baseline classification model |
-| Class-weighted Logistic Regression | Imbalance-aware baseline |
-| XGBoost | Gradient-boosted classification model |
-| Weighted XGBoost | Imbalance-aware classification model |
-
-Model performance will be evaluated using appropriate
-classification metrics, including:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- ROC-AUC
-- Precision-recall metrics
-- Confusion matrix
-
-The majority-class baseline accuracy of the original
-dataset is approximately 78.18%.
-
-Accuracy alone is insufficient because a model that
-always predicts non-default would fail to identify
-defaulting borrowers.
-
-The final model will be selected based on validation
-performance and evaluated using held-out test data.
-
-## Project Structure
-
-```text
-01-credit-risk-ml-deployment/
-|
-|-- app/
-|-- data/
-|   |-- raw/
-|   |-- processed/
-|-- docs/
-|-- models/
-|-- notebooks/
-|   |-- 01_exploratory_data_analysis.ipynb
-|-- src/
-|-- tests/
-|-- .gitignore
-|-- README.md
-|-- requirements.txt
-|-- requirements-lock.txt
+```mermaid
+flowchart TD
+    A[Public Credit Risk Dataset] --> B[Data Exploration]
+    B --> C[Data Cleaning and Feature Selection]
+    C --> D[Group-Aware Data Splitting]
+    D --> E[Preprocessing Pipeline]
+    E --> F[Model Training and Evaluation]
+    F --> G[Threshold Optimization]
+    G --> H[Approved Model Artifact]
+    H --> I[FastAPI Prediction Service]
+    I --> J[Docker Image]
+    J --> K[Azure Container Registry]
+    K --> L[Azure Container Apps]
+    M[Azure Key Vault] --> L
+    L --> N[Azure Monitor and Log Analytics]
+    O[Authorized API Consumer] --> L
 ```
 
-### Directory Responsibilities
+## 6. Dataset
 
-| Directory | Purpose |
+Dataset: Credit Risk Dataset
+
+Source:
+https://www.kaggle.com/datasets/laotse/credit-risk-dataset
+
+The dataset is publicly available and is described by its
+publisher as simulated credit bureau data.
+
+| Dataset Characteristic | Value |
+|---|---:|
+| Original Records | 32,581 |
+| Original Columns | 12 |
+| Exact Duplicates Removed | 165 |
+| Invalid Records Removed | 7 |
+| Final Records | 32,409 |
+| Selected Input Features | 9 |
+| Target Variable | loan_status |
+
+Target classes:
+
+- 0: Non-Default
+- 1: Default
+
+The raw dataset is excluded from Git version control.
+
+Dataset integrity is maintained using a SHA-256 checksum.
+
+## 7. Exploratory Data Analysis
+
+The exploratory analysis includes:
+
+- Dataset structure and data types
+- Missing value analysis
+- Duplicate record identification
+- Invalid age and employment values
+- Numerical feature distributions
+- Categorical feature distributions
+- Outlier analysis
+- Target class imbalance
+- Numerical feature correlations
+- Training-only default rate analysis
+
+The original dataset contains approximately 78% non-default
+records and 22% default records.
+
+This imbalance makes accuracy alone insufficient for
+evaluating model performance.
+
+## 8. Feature Engineering and Preprocessing
+
+### Selected Input Features
+
+| Feature | Description |
 |---|---|
-| app/ | FastAPI application and API components |
-| data/raw/ | Original dataset |
-| data/processed/ | Cleaned and processed datasets |
-| docs/ | Architecture and project documentation |
-| models/ | Serialized machine learning artifacts |
-| notebooks/ | Exploratory analysis and experimentation |
-| src/ | Reusable ML engineering source code |
-| tests/ | Automated test cases |
+| person_age | Applicant age |
+| person_income | Applicant income |
+| person_home_ownership | Home ownership category |
+| person_emp_length | Employment duration |
+| loan_intent | Purpose of the loan |
+| loan_amnt | Requested loan amount |
+| loan_percent_income | Loan amount relative to income |
+| cb_person_default_on_file | Previous default indicator |
+| cb_person_cred_hist_length | Credit history duration |
 
-Empty directories may not appear in GitHub until
-they contain tracked files.
+### Data Leakage Prevention
 
-Raw datasets, processed datasets and generated model
-artifacts are currently excluded from Git version
-control.
+Loan grade and loan interest rate were excluded to support
+a pre-approval prediction scenario.
 
-## Reproducing the EDA
+These variables may reflect lending decisions that are not
+available at the intended prediction stage.
+
+Identical input feature combinations were grouped during
+dataset splitting to prevent overlap across partitions.
+
+### Dataset Splitting
+
+| Dataset | Records | Approximate Share |
+|---|---:|---:|
+| Training | 22,680 | 70% |
+| Validation | 4,865 | 15% |
+| Test | 4,864 | 15% |
+
+Random seed: 42
+
+### Preprocessing
+
+- Numerical missing values: Median imputation
+- Categorical missing values: Most frequent imputation
+- Categorical encoding: One-hot encoding
+- Logistic Regression: Standard scaling
+- XGBoost: No numerical scaling required
+- Preprocessing fitted using training data only
+
+The preprocessing pipeline is serialized together with
+the trained model to ensure consistent inference.
+
+## 9. Model Development
+
+The following models were evaluated:
+
+- Dummy Classifier
+- Logistic Regression
+- Weighted Logistic Regression
+- XGBoost
+- Weighted XGBoost
+- Tuned XGBoost
+- Tuned Weighted XGBoost
+
+Hyperparameter tuning was performed using RandomizedSearchCV
+with group-aware stratified cross-validation.
+
+### Selected Model
+
+Tuned XGBoost Classifier
+
+| Hyperparameter | Value |
+|---|---:|
+| n_estimators | 300 |
+| max_depth | 4 |
+| learning_rate | 0.2 |
+| subsample | 0.9 |
+| colsample_bytree | 0.7 |
+| min_child_weight | 3 |
+| reg_alpha | 1 |
+| reg_lambda | 1 |
+| random_state | 42 |
+
+The final classification threshold was selected by
+maximizing F1 score on the validation dataset.
+
+Optimized threshold: approximately 0.330733
+
+## 10. Model Performance
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| Accuracy | 88.32% | 87.17% |
+| Precision | 75.61% | 73.80% |
+| Recall | 69.25% | 66.36% |
+| F1 Score | 72.29% | 69.88% |
+| ROC-AUC | 90.25% | 90.25% |
+| Average Precision | 81.94% | 81.46% |
+
+The final model was evaluated on the held-out test dataset
+after model selection and threshold optimization.
+
+### Test Confusion Matrix
+
+| Actual / Predicted | Non-Default | Default |
+|---|---:|---:|
+| Non-Default | 3,516 | 257 |
+| Default | 367 | 724 |
+
+The optimized threshold balances precision and recall
+for this educational classification use case.
+
+The model score has not undergone probability calibration
+and should not be interpreted as a validated banking
+probability of default.
+
+## 11. Reproducible Model Training
+
+The notebook-based training workflow was consolidated into
+a standalone Python training script.
+
+Files:
+
+- src/train_model.py
+- src/compare_models.py
+- src/dataset.sha256
+- src/model.sha256
+
+The training script reproduces:
+
+- Data cleaning
+- Feature selection
+- Group-aware dataset splitting
+- Preprocessing
+- Tuned XGBoost training
+- Threshold optimization
+- Model evaluation
+- Model serialization
+
+The candidate model was compared against the original
+approved model across 4,864 test records.
+
+Validation included:
+
+- Feature column equivalence
+- Classification threshold equivalence
+- Prediction probability equivalence within tolerance
+- Exact classification agreement
+
+Numerical tolerance: 0.000001
+
+The approved model remains separate from candidate models.
+
+## 12. REST API
+
+The application uses FastAPI and Pydantic for REST API
+development, request validation and response serialization.
+
+### API Endpoints
+
+| Method | Endpoint | API Key Required |
+|---|---|---|
+| GET | / | No |
+| GET | /health | No |
+| GET | /model-info | Yes |
+| POST | /predict | Yes |
+| GET | /docs | No |
+| GET | /redoc | No |
+
+Cloud access is additionally restricted by IP address.
+
+### Sample Prediction Request
+
+```json
+{
+  "person_age": 21,
+  "person_income": 10000,
+  "person_home_ownership": "OWN",
+  "person_emp_length": 2,
+  "loan_intent": "HOMEIMPROVEMENT",
+  "loan_amnt": 4500,
+  "loan_percent_income": 0.45,
+  "cb_person_default_on_file": "N",
+  "cb_person_cred_hist_length": 2
+}
+```
+
+### Illustrative Prediction Response
+
+```json
+{
+  "prediction": 1,
+  "prediction_label": "Default",
+  "default_probability": 0.9999,
+  "threshold": 0.330733,
+  "model_version": "1.0.0"
+}
+```
+
+Numerical response values are rounded for illustration.
+
+Protected endpoints require the X-API-Key request header.
+
+### HTTP Status Codes
+
+| Status | Description |
+|---|---|
+| 200 | Successful request |
+| 401 | Invalid or missing API key |
+| 405 | Unsupported HTTP method |
+| 422 | Request validation failure |
+| 500 | Unexpected prediction failure |
+| 503 | Application or authentication unavailable |
+
+## 13. Automated Testing
+
+The application includes 18 automated API tests covering:
+
+- Root endpoint
+- Health endpoint
+- Model information endpoint
+- Valid prediction
+- Invalid age
+- Invalid income
+- Invalid categorical values
+- Missing mandatory fields
+- Optional employment duration
+- Cross-field consistency validation
+- Unexpected input fields
+- Unsupported HTTP methods
+- Missing API key
+- Invalid API key
+- Protected model information
+- Missing server authentication configuration
+- Model unavailability
+- Health check authentication configuration
+
+All 18 tests passed during local and GitHub Actions
+validation.
+
+## 14. Docker Containerization
+
+The FastAPI application is packaged as a Docker image.
+
+Container implementation includes:
+
+- Python 3.12.10 slim base image
+- Dedicated production dependencies
+- Non-root application user
+- Embedded approved model artifact
+- Environment-based configuration
+- Port 8000
+- Docker build context exclusions
+- Container health validation
+
+The application was validated locally in Docker before
+deployment to Azure.
+
+## 15. Azure Cloud Deployment
+
+```mermaid
+flowchart LR
+    A[Authorized Client] -->|HTTPS and API Key| B[Azure Container Apps]
+    C[Azure Container Registry] -->|Managed Identity| B
+    D[Azure Key Vault] -->|Secret Reference| B
+    B --> E[Azure Monitor]
+    B --> F[Log Analytics]
+```
+
+### Deployment Configuration
+
+| Configuration | Value |
+|---|---|
+| Azure Region | Central India |
+| ACR Tier | Basic |
+| Container Apps Workload | Consumption |
+| CPU | 0.5 vCPU |
+| Memory | 1 GiB |
+| Minimum Replicas | 0 |
+| Maximum Replicas | 1 |
+| Container Port | 8000 |
+| External Access | IP Restricted |
+| Transport Security | HTTPS |
+
+Scale-to-zero reduces idle application compute usage.
+
+Azure Container Registry and other services may continue
+to incur charges independently of application replicas.
+
+## 16. Security Architecture
+
+Implemented security controls:
+
+- HTTPS communication
+- IP-based ingress restrictions
+- API key authentication
+- Azure Key Vault secret storage
+- Managed Identity for registry authentication
+- Managed Identity for Key Vault access
+- Resource-scoped Azure RBAC
+- Separate runtime and CI/CD identities
+- GitHub Actions OIDC authentication
+- Non-root Docker execution
+- Request schema validation
+- Model artifact checksum validation
+
+No API keys, passwords, raw datasets or serialized model
+files are committed to GitHub.
+
+## 17. Health Probes
+
+Azure Container Apps uses HTTP health probes to monitor
+application availability.
+
+| Configuration | Startup | Readiness | Liveness |
+|---|---:|---:|---:|
+| Endpoint | /health | /health | /health |
+| Port | 8000 | 8000 | 8000 |
+| Initial Delay | 5s | 5s | 10s |
+| Period | 5s | 10s | 15s |
+| Timeout | 3s | 3s | 3s |
+| Failure Threshold | 30 | 3 | 3 |
+
+The health endpoint checks model availability and
+authentication configuration.
+
+A shared endpoint is used for all three probe types as
+a simplified portfolio implementation.
+
+## 18. Monitoring and Observability
+
+Implemented monitoring capabilities:
+
+- Application startup and shutdown logging
+- Prediction request logging
+- Prediction error logging
+- Authentication failure monitoring
+- Azure Container Apps console logs
+- Azure Container Apps system logs
+- CPU usage monitoring
+- Memory usage monitoring
+- Request count monitoring
+- Replica count monitoring
+- Container restart monitoring
+
+Azure Log Analytics supports Kusto Query Language (KQL)
+queries for operational troubleshooting.
+
+### Sample KQL Query
+
+```kusto
+ContainerAppConsoleLogs_CL
+| where ContainerAppName_s == "credit-risk-api"
+| project TimeGenerated, RevisionName_s, Log_s
+| order by TimeGenerated desc
+| take 50
+```
+
+Application logging avoids intentionally recording API
+keys or complete prediction request payloads.
+
+## 19. CI/CD Architecture
+
+```mermaid
+flowchart TD
+    A[GitHub Push or Manual Trigger] --> B[GitHub Actions]
+    B --> C[Azure OIDC Authentication]
+    C --> D[Retrieve Approved Image from ACR]
+    D --> E[Extract Approved Model]
+    E --> F[Verify Model SHA-256 Checksum]
+    F --> G[Install Python Dependencies]
+    G --> H[Execute Automated API Tests]
+    H --> I[Build Docker Image]
+    I --> J[Container Health Validation]
+    J --> K[Push Validated Image to ACR]
+    K --> L[Deploy Azure Container Apps Revision]
+    L --> M[Validate Revision Readiness]
+```
+
+### CI/CD Implementation
+
+- GitHub-hosted Ubuntu 24.04 runner
+- Python 3.12.10
+- Passwordless Azure OIDC authentication
+- Repository and main branch federated identity restriction
+- Approved model retrieval from an immutable ACR image digest
+- SHA-256 model integrity verification
+- Automated API tests
+- Docker image build and smoke testing
+- Unique deployment image tags
+- Automated Azure Container Apps deployment
+- Azure revision readiness validation
+- Manual and project-specific push triggers
+
+### Model Training and Application Delivery
+
+Model training is separated from application deployment.
+
+The application pipeline reuses the approved model rather
+than downloading the dataset and retraining the model
+for every application code change.
+
+This ensures consistent model behavior across application
+releases and avoids unnecessary training overhead.
+
+## 20. Repository Structure
+
+```text
+ai-ml-engineering-portfolio/
+|
+|-- .github/
+|   `-- workflows/
+|       `-- credit-risk-cicd.yml
+|
+`-- 01-credit-risk-ml-deployment/
+    |-- app/
+    |   |-- main.py
+    |   |-- schemas.py
+    |   |-- predictor.py
+    |   `-- security.py
+    |
+    |-- data/
+    |   |-- raw/
+    |   `-- processed/
+    |
+    |-- models/
+    |
+    |-- notebooks/
+    |   |-- 01_exploratory_data_analysis.ipynb
+    |   |-- 02_data_preprocessing.ipynb
+    |   |-- 03_model_training.ipynb
+    |   `-- 04_model_evaluation.ipynb
+    |
+    |-- src/
+    |   |-- train_model.py
+    |   |-- compare_models.py
+    |   |-- dataset.sha256
+    |   `-- model.sha256
+    |
+    |-- scripts/
+    |   `-- setup_azure_env.ps1
+    |
+    |-- tests/
+    |   `-- test_api.py
+    |
+    |-- Dockerfile
+    |-- .dockerignore
+    |-- .gitignore
+    |-- requirements.txt
+    |-- requirements-prod.txt
+    |-- requirements-lock.txt
+    `-- README.md
+```
+
+Raw data, processed data and model artifacts are generated
+locally and excluded from version control.
+
+## 21. Local Setup and Execution
 
 ### Prerequisites
 
+- Python 3.12.10
+- Conda
 - Git
-- Anaconda or Miniconda
-- Visual Studio Code
-- Microsoft Python extension for VS Code
-- Microsoft Jupyter extension for VS Code
+- Docker Desktop
+- Azure CLI for cloud operations
 
-### Step 1: Clone the Repository
-
-Clone the portfolio repository using its GitHub URL.
+### Clone the Repository
 
 ```bash
-git clone https://github.com/pearlynrenita/ai-ml-engineering-portfolio.git
-```
-
-Navigate to the project directory.
-
-```bash
+git clone <repository-url>
 cd ai-ml-engineering-portfolio/01-credit-risk-ml-deployment
 ```
 
-### Step 2: Create the Python Environment
+### Create Python Environment
 
 ```bash
-conda create -n credit-risk --override-channels -c conda-forge python=3.12.10 pip -y
-```
+conda create -n credit-risk --override-channels \
+  -c conda-forge python=3.12.10 pip -y
 
-Activate the environment.
-
-```bash
 conda activate credit-risk
-```
 
-Verify the Python version.
-
-```bash
-python --version
-```
-
-Expected Python version:
-
-```text
-Python 3.12.10
-```
-
-### Step 3: Install Project Dependencies
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-Verify dependency compatibility.
+### Generate Model Artifact
 
-```bash
-python -m pip check
-```
-
-Expected output:
-
-```text
-No broken requirements found.
-```
-
-The requirements.txt file contains the standardized
-direct project dependencies.
-
-The requirements-lock.txt file captures the dependency
-versions from the development environment.
-
-Cross-platform dependency compatibility will be
-validated during subsequent deployment activities.
-
-### Step 4: Download the Dataset
-
-Download the dataset from:
-
-https://www.kaggle.com/datasets/laotse/credit-risk-dataset
-
-Extract the downloaded ZIP file.
-
-Create the data/raw directory if it does not exist.
-
-Place the CSV file at the following location:
+Download the dataset from the documented Kaggle source
+and place it at:
 
 ```text
 data/raw/credit_risk_dataset.csv
 ```
 
-The dataset is not included in the GitHub repository.
+Verify the dataset checksum against src/dataset.sha256.
 
-### Step 5: Open the Project in VS Code
-
-From the project directory, execute:
+Execute:
 
 ```bash
-code .
+python src/train_model.py
 ```
 
-Open the EDA notebook:
+The training script generates:
 
 ```text
-notebooks/01_exploratory_data_analysis.ipynb
+models/credit_risk_model_candidate.joblib
 ```
 
-Select the credit-risk Python kernel.
+For a new local setup, review the candidate model results
+before copying the candidate to:
 
-Execute all notebook cells sequentially.
+```text
+models/credit_risk_model.joblib
+```
 
-## Implementation Checklist
+Do not overwrite an existing approved model without
+performing model equivalence validation.
 
-### Development Environment
+### Run the API
 
-- [x] Development environment setup
-- [x] Git and GitHub repository setup
-- [x] Project folder structure creation
-- [x] VS Code and Python interpreter configuration
-- [x] Python dependency standardization
-- [x] Dependency compatibility and import verification
-- [x] Dependency snapshot creation
-- [x] Dependency snapshot comparison across development laptops
-- [x] Git exclusion configuration
+PowerShell:
 
-### Dataset and Exploratory Data Analysis
+```powershell
+$env:CREDIT_RISK_API_KEY = "local-test-key"
 
-- [x] Dataset selection and acquisition
-- [x] Dataset consistency verification
-- [x] Jupyter Notebook environment configuration
-- [x] Dataset loading and inspection
-- [x] Numerical and categorical feature identification
-- [x] Descriptive statistical analysis
-- [x] Missing value analysis
-- [x] Duplicate record analysis
-- [x] Data validation and consistency checks
-- [x] IQR-based outlier analysis
-- [x] Target class imbalance analysis
-- [x] Numerical and categorical visualization
-- [x] EDA findings documentation
-- [x] Detailed correlation findings verification
-- [x] Notebook reproducibility verification
-- [x] Notebook privacy and publication checks
-- [x] EDA notebook publication to GitHub
+python -m uvicorn app.main:app --reload
+```
 
-### Data Preparation and Feature Engineering
+Swagger documentation:
 
-- [ ] Dataset cleaning
-- [ ] Duplicate handling
-- [ ] Invalid record handling
-- [ ] Feature eligibility and leakage assessment
-- [ ] Stratified dataset splitting
-- [ ] Training-data default rate analysis
-- [ ] Missing value imputation
-- [ ] Categorical feature encoding
-- [ ] Numerical feature scaling and transformation
-- [ ] Preprocessing pipeline development
-- [ ] Preprocessing validation
+http://127.0.0.1:8000/docs
 
-### Model Development
+### Run Automated Tests
 
-- [ ] Logistic Regression baseline model
-- [ ] Class-weighted Logistic Regression
-- [ ] XGBoost model development
-- [ ] XGBoost class imbalance handling
-- [ ] Model training and evaluation
-- [ ] Hyperparameter tuning
-- [ ] Final model selection
-- [ ] Held-out test dataset evaluation
-- [ ] Model serialization
+```bash
+python -m pytest tests/test_api.py -v
+```
 
-### API Development and Testing
+### Build Docker Image
 
-- [ ] FastAPI development
-- [ ] Pydantic input validation
-- [ ] Prediction endpoint implementation
-- [ ] Health check endpoint
-- [ ] Error handling
-- [ ] API validation and testing
-- [ ] Automated test cases
+```bash
+docker build -t credit-risk-api:local .
+```
 
-### Containerization and Cloud Deployment
+### Run Docker Container
 
-- [ ] Docker environment configuration
-- [ ] Dockerfile development
-- [ ] Docker image creation
-- [ ] Local container testing
-- [ ] Azure Container Registry integration
-- [ ] Azure Container Apps deployment
-- [ ] HTTPS endpoint verification
-- [ ] Azure Key Vault and secrets management
-- [ ] API security validation
+```powershell
+docker run -d --name credit-risk-local `
+  -p 127.0.0.1:8000:8000 `
+  -e CREDIT_RISK_API_KEY=local-test-key `
+  credit-risk-api:local
+```
 
-### CI/CD and Monitoring
+The example API key is intended for local testing only.
 
-- [ ] GitHub Actions workflow configuration
-- [ ] Automated build and test integration
-- [ ] CI/CD integration
-- [ ] Application logging
-- [ ] Azure Monitor integration
-- [ ] Log Analytics integration
-- [ ] Deployment health checks
-- [ ] End-to-end testing
+## 22. Project Milestones
 
-### Final Documentation
+- [x] Environment and repository setup
+- [x] Exploratory data analysis
+- [x] Data cleaning and preprocessing
+- [x] Baseline and advanced model training
+- [x] Hyperparameter tuning
+- [x] Threshold optimization
+- [x] Model serialization
+- [x] FastAPI development
+- [x] Automated API testing
+- [x] Docker containerization
+- [x] Azure Container Registry integration
+- [x] Azure Container Apps deployment
+- [x] Managed Identity and RBAC
+- [x] Azure Key Vault integration
+- [x] API authentication
+- [x] Azure Monitor and Log Analytics
+- [x] Startup, readiness and liveness probes
+- [x] Reproducible model training
+- [x] Model equivalence validation
+- [x] GitHub Actions OIDC integration
+- [x] Continuous Integration
+- [x] Continuous Deployment
+- [x] End-to-end cloud API validation
 
-- [ ] Architecture documentation
-- [ ] API usage documentation
-- [ ] Deployment documentation
-- [ ] Final project verification
-- [ ] Portfolio documentation
+## 23. Limitations and Future Enhancements
 
-## Expected Deliverables
+The project demonstrates cloud-native ML engineering
+patterns but is not a production-certified lending system.
 
-- Documented exploratory data analysis notebook
-- Reusable data preprocessing pipeline
-- Trained machine learning model
-- Model evaluation results
-- Serialized machine learning artifacts
-- REST API application
-- Docker container
-- Azure cloud deployment
-- Automated API and ML test cases
-- CI/CD workflow
-- Application logging and monitoring
-- Architecture and deployment documentation
+Potential enhancements include:
 
-## Responsible AI Considerations
+- Model explainability and feature importance analysis
+- Fairness and age-related feature assessment
+- Probability calibration
+- Business-cost-based threshold optimization
+- Independent external model validation
+- Model drift and data drift monitoring
+- Automated model retraining and approval workflows
+- Dedicated model registry
+- Separate readiness and liveness endpoints
+- Automated rollback and deployment approval gates
+- Load and performance testing
+- Automated monitoring alerts
+- Dependency vulnerability scanning
+- Docker image size optimization
+- Infrastructure as Code
 
-- Potential target leakage will be investigated.
-- Feature availability at prediction time will be assessed.
-- Class imbalance will be addressed during model development.
-- Applicant age and other features will be considered
-  from a fairness and regulatory perspective.
-- Model evaluation will use appropriate classification metrics.
-- The held-out test dataset will be reserved for final evaluation.
-- Dataset limitations will be documented.
+The dataset does not provide borrower identifiers or
+reliable temporal information. Therefore, borrower-level
+independence and time-based validation cannot be guaranteed.
 
-The dataset may not represent real-world banking
-customer populations.
+## 24. Key Engineering Outcomes
 
-The default observation period is not established,
-and unique customer or loan identifiers are unavailable.
+- Developed an end-to-end ML classification pipeline.
+- Achieved a held-out test ROC-AUC of approximately 90.25%.
+- Implemented reproducible model training and validation.
+- Developed a secured REST API with 18 automated tests.
+- Deployed a containerized ML application on Microsoft Azure.
+- Integrated Key Vault and Managed Identity authentication.
+- Implemented cloud observability and health monitoring.
+- Automated application delivery through GitHub Actions.
+- Separated model development from application deployment.
 
-The resulting model is intended for educational and
-portfolio demonstration purposes only.
+## 25. Disclaimer
 
-It is not intended for production lending decisions
-without appropriate validation, fairness assessment,
-governance and regulatory review.
+This project was developed independently for educational
+and professional portfolio purposes using a publicly
+available dataset.
 
-## Data Privacy
+No employer systems, proprietary code, confidential
+information or customer data were used.
 
-Only public or synthetic financial datasets will be used.
-
-No confidential banking information, employer data,
-private customer records or proprietary business
-information will be included.
-
-Raw and processed datasets are excluded from Git
-version control.
-
-Credentials, secrets and environment-specific
-configuration must not be committed to GitHub.
-
-Implementation artifacts will be published progressively.
+The model must not be used for real-world credit approval,
+financial decisions or regulatory reporting.
