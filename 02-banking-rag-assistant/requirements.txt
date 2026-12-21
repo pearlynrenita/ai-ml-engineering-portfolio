@@ -1,0 +1,35 @@
+# Azure OpenAI integration
+openai
+
+# Azure services and authentication
+azure-search-documents
+azure-storage-blob
+azure-identity
+azure-keyvault-secrets
+
+# PDF processing and document chunking
+pymupdf
+langchain-text-splitters
+tiktoken
+
+# Numerical operations
+numpy
+
+# REST API development
+fastapi
+uvicorn
+
+# Validation and configuration
+pydantic
+pydantic-settings
+python-dotenv
+
+# Retry handling
+tenacity
+
+# Testing and evaluation
+pytest
+httpx
+
+# Synthetic PDF generation
+reportlab
