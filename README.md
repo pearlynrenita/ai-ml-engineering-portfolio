@@ -1,32 +1,54 @@
-## Project 1 – Cloud-Native Credit Risk ML Deployment
+# AI and Machine Learning Engineering Portfolio
 
-**Status:** Completed  
-**Duration:** December 3–13, 2026
+**[Pearlyn Renita](https://github.com/pearlynrenita)** | Machine learning, cloud deployment and applied AI
 
-An end-to-end machine learning engineering solution for
-credit risk prediction, deployed as a secured REST API
-on Microsoft Azure.
+I build banking applications that serve credit risk predictions through a secured API and retrieve supporting evidence from policy documents. Eight capstones explore model selection, evaluation and error analysis across tabular data, images and time series.
 
-### Key Achievements
+## Banking projects
 
-- Processed 32,581 credit risk records.
-- Developed and evaluated Logistic Regression and
-  XGBoost classification models.
-- Achieved 90.25% test ROC-AUC and 87.17% test accuracy.
-- Implemented reproducible model training and validation.
-- Developed a FastAPI service with 18 passing automated tests.
-- Containerized and deployed the application on Azure.
-- Integrated Azure Key Vault, Managed Identity and RBAC.
-- Implemented API authentication and IP-based access controls.
-- Configured Azure Monitor, Log Analytics and health probes.
-- Automated CI/CD using GitHub Actions and Azure OIDC.
-- Separated model training from application deployment.
+### [Cloud-Native Credit Risk ML Deployment](./01-credit-risk-ml-deployment/README.md)
 
-### Technology Stack
+**Completed** | December 3-13, 2026
 
-Python | Pandas | Scikit-learn | XGBoost | FastAPI |
-Pydantic | Pytest | Docker | Azure Container Registry |
-Azure Container Apps | Azure Key Vault | Managed Identity |
-Azure Monitor | GitHub Actions
+I compared logistic regression and XGBoost on 32,581 credit risk records and deployed the prediction service on Azure Container Apps.
 
-[View Project Documentation](./01-credit-risk-ml-deployment/README.md)
+| Test ROC-AUC | Test accuracy | Automated API tests |
+|---|---|---|
+| 90.25% | 87.17% | 18 passed |
+
+- **Training and validation** - Built a reproducible training workflow and separated model training from application deployment.
+- **API and deployment** - Implemented a FastAPI service with Pydantic validation, tested it with pytest and packaged it with Docker. Stored the image in Azure Container Registry.
+- **Access controls** - Combined API authentication and IP restrictions with Azure Key Vault, managed identity and role-based access control.
+- **Operations** - Configured Azure Monitor, Log Analytics and health probes. Automated deployment with GitHub Actions and Azure OIDC.
+
+**Core libraries** | Python, pandas, scikit-learn, XGBoost, FastAPI, Pydantic and pytest
+
+### [Banking RAG Assistant](./02-banking-rag-assistant/)
+
+**In development**
+
+The assistant retrieves relevant passages from banking policies and uses them to answer questions with source citations. The project covers PDF ingestion, embeddings, hybrid retrieval with Azure AI Search and answer generation with Azure OpenAI. Evaluation focuses on retrieval quality, answer faithfulness and citation accuracy.
+
+## [Machine learning and AI capstones](./00_ml_ai_learning_projects/)
+
+Each link opens the project documentation, notebook and setup instructions. The first four results come from reruns of the revised notebooks.
+
+| Data science project | Approach | Finding |
+|---|---|---|
+| [Earthquake damage prediction](./00_ml_ai_learning_projects/01-earthquake-damage-prediction/) | Five classifiers and a majority baseline | The neural network achieved 69.21% validation accuracy and 0.6274 macro F1. |
+| [FIFA player analysis](./00_ml_ai_learning_projects/02-fifa-player-analysis/) | PCA and K-Means | Three profiles among 16,242 outfield players showed substantial overlap. |
+| [Handwritten digit recognition](./00_ml_ai_learning_projects/03-handwritten-digit-recognition/) | Convolutional neural network | The model correctly classified 9,865 of 10,000 MNIST test images. |
+| [Texas salary prediction](./00_ml_ai_learning_projects/04-texas-salary-prediction/) | Regression with cross-fitted target encoding | The decision tree had the lowest mean absolute error at $3,532. Random forest had the highest R-squared at 0.9294. |
+
+The next four results come from the original experiments. The revised pipelines were checked with synthetic inputs and still require full runs on the original datasets.
+
+| AI and forecasting project | Approach | Original finding |
+|---|---|---|
+| [Dog breed classification](./00_ml_ai_learning_projects/05-dog-breed-classification/) | MobileNetV2 transfer learning | Peak validation accuracy reached 69.30% across 120 breeds. |
+| [Face image classification](./00_ml_ai_learning_projects/06-gender-detection/) | Custom CNN and three pretrained networks | The CNN matched 96% of validation folder labels. These labels cannot establish gender identity. |
+| [Chest X-ray classification](./00_ml_ai_learning_projects/07-pneumonia-classification/) | Four image classifiers | VGG16 achieved 91% test accuracy. Class-level recall exposed a single-class failure in EfficientNetB0. Educational use only. |
+| [Rainfall forecasting](./00_ml_ai_learning_projects/08-rainfall-time-series-forecasting/) | LSTM, GRU, ARIMA and SARIMA | SARIMA recorded a mean absolute error of 20.37 mm on a fixed 12-month forecast. |
+
+## Running a project
+
+Open the project's README for its environment and data requirements. The capstones use separate Python environments. Keep private datasets, credentials and trained weights outside Git. Individual project documentation includes contributor credits where recorded.
