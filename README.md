@@ -23,11 +23,45 @@ I compared logistic regression and XGBoost on 32,581 credit risk records and dep
 
 **Core libraries** | Python, pandas, scikit-learn, XGBoost, FastAPI, Pydantic and pytest
 
-### [Banking RAG Assistant](./02-banking-rag-assistant/)
 
-**In development**
+### 02. Cloud-Native Banking RAG Assistant
 
-The assistant retrieves relevant passages from banking policies and uses them to answer questions with source citations. The project covers PDF ingestion, embeddings, hybrid retrieval with Azure AI Search and answer generation with Azure OpenAI. Evaluation focuses on retrieval quality, answer faithfulness and citation accuracy.
+**Status:** Completed
+
+**Technology Stack:** Python | Azure OpenAI | Azure AI Search |
+Azure Blob Storage | FastAPI | Docker | Azure Container Apps |
+Managed Identity | GitHub Actions
+
+An end-to-end, cloud-native Retrieval-Augmented Generation (RAG)
+application for intelligent banking policy and operational
+knowledge retrieval.
+
+**Key Achievements:**
+
+- Developed an automated document ingestion pipeline covering
+  PDF extraction, preprocessing, token-based chunking,
+  embedding generation and vector indexing.
+- Processed 8 synthetic banking policy documents, generating
+  48 indexed chunks with 1536-dimensional embeddings.
+- Implemented keyword, vector and hybrid search with
+  metadata filtering and context management.
+- Integrated GPT-4.1-mini for context-grounded answers,
+  document citations, abstention and clarification.
+- Implemented AI guardrails, API authentication and
+  administrative access controls.
+- Achieved 98.57% Retrieval Recall@5 and 88.57% expected-fact
+  answer correctness across a 50-question evaluation dataset.
+- Achieved 100% abstention accuracy and prompt injection
+  blocking on the respective evaluation test cases.
+- Developed 92 passing automated tests.
+- Containerized and deployed the application on Azure
+  Container Apps with Managed Identity and RBAC.
+- Automated testing, container builds and cloud deployment
+  using GitHub Actions and passwordless OIDC authentication.
+
+**Project Documentation:**
+[View Project](./02-banking-rag-assistant/)
+
 
 ## [Machine learning and AI capstones](./00_ml_ai_learning_projects/)
 
