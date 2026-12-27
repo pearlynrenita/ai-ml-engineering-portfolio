@@ -24,7 +24,7 @@ I compared logistic regression and XGBoost on 32,581 credit risk records and dep
 **Core libraries** | Python, pandas, scikit-learn, XGBoost, FastAPI, Pydantic and pytest
 
 
-### 02. Cloud-Native Banking RAG Assistant
+### [Cloud-Native Banking RAG Assistant](./02-banking-rag-assistant/)
 
 **Status:** Completed
 
