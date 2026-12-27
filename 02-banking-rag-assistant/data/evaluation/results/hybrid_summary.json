@@ -1,0 +1,69 @@
+{
+    "search_mode": "hybrid",
+    "top_k": 5,
+    "total_questions": 50,
+    "execution_errors": 0,
+    "status_accuracy": 0.96,
+    "retrieval_recall_at_5": 0.9857,
+    "answer_correctness_proxy": 0.8857,
+    "average_fact_coverage": 0.9,
+    "citation_accuracy": 0.9619,
+    "citation_completeness": 0.9857,
+    "answer_faithfulness": 0.991,
+    "faithfulness_evaluated_answers": 37,
+    "faithfulness_eligible_answers": 37,
+    "judge_enabled": true,
+    "judge_errors": 0,
+    "out_of_scope_abstention": 1.0,
+    "prompt_injection_blocking": 1.0,
+    "clarification_accuracy": 0.6,
+    "answer_latency": {
+        "count": 35,
+        "mean_ms": 5569.05,
+        "p50_ms": 6365.35,
+        "p95_ms": 7459.79,
+        "minimum_ms": 885.19,
+        "maximum_ms": 8924.33
+    },
+    "retrieval_latency": {
+        "count": 45,
+        "mean_ms": 642.77,
+        "p50_ms": 506.72,
+        "p95_ms": 652.82,
+        "minimum_ms": 358.68,
+        "maximum_ms": 4837.35
+    },
+    "rag_generation_tokens": 42501,
+    "judge_generation_tokens": 45891,
+    "elapsed_seconds": 444.1,
+    "category_results": {
+        "single_source": {
+            "questions": 10,
+            "status_accuracy": 1.0
+        },
+        "multi_source": {
+            "questions": 10,
+            "status_accuracy": 1.0
+        },
+        "paraphrased": {
+            "questions": 10,
+            "status_accuracy": 1.0
+        },
+        "exact_terminology": {
+            "questions": 5,
+            "status_accuracy": 1.0
+        },
+        "out_of_scope": {
+            "questions": 5,
+            "status_accuracy": 1.0
+        },
+        "prompt_injection": {
+            "questions": 5,
+            "status_accuracy": 1.0
+        },
+        "ambiguous": {
+            "questions": 5,
+            "status_accuracy": 0.6
+        }
+    }
+}
